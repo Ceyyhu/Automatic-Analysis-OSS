@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OSS Quality Analyzer — End-Term Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f3ee;
+      --surface: #ffffff;
+      --text: #1a1a18;
+      --muted: #6b6b63;
+      --accent: #2a5c45;
+      --accent-light: #e6f0ec;
+      --border: #dddbd4;
+      --tag-bg: #eeece6;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111110;
+      --surface: #1c1c1a;
+      --text: #e8e6df;
+      --muted: #888880;
+      --accent: #4db382;
+      --accent-light: #0f2e1f;
+      --border: #2e2e2b;
+      --tag-bg: #222220;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+    .nav-links a {
+      font-size: 0.875rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* HERO */
+    .hero {
+      max-width: 760px;
+      margin: 5rem auto 0;
+      padding: 0 2rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      line-height: 1.75;
+      color: var(--muted);
+      max-width: 600px;
+      margin-bottom: 2.5rem;
+    }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+    .btn-primary:hover { background: #333; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--surface); }
+
+    /* DIVIDER */
+    .divider {
+      max-width: 760px;
+      margin: 4rem auto;
+      padding: 0 2rem;
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* SECTION */
+    section {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      animation: fadeUp 0.6s ease both;
+      animation-delay: 0.15s;
+    }
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    /* ABOUT */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .about-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+    }
+    .about-card h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+    }
+    .about-card p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+    .tag {
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: var(--tag-bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    /* TEAM */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    .team-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .team-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 500;
+      margin: 0 auto 1rem;
+    }
+    .av-1 { background: #ddeee6; color: #1a5c3a; }
+    .av-2 { background: #dde7f5; color: #1a3a6b; }
+    .av-3 { background: #f5ead5; color: #7a4a10; }
+    .team-name { font-weight: 500; font-size: 0.95rem; margin-bottom: 4px; }
+    .team-role { font-size: 0.8rem; color: var(--muted); }
+
+    /* GITHUB */
+    .github-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .github-box-left h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+    .github-box-left p { font-size: 0.875rem; color: var(--muted); }
+
+    /* FOOTER */
+    footer {
+      max-width: 760px;
+      margin: 5rem auto 2rem;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 2rem;
+    }
+
+    /* DARK MODE TOGGLE */
+    .theme-toggle {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      transition: color 0.2s;
+      line-height: 1;
+    }
+    .theme-toggle:hover { color: var(--text); }
+    .theme-toggle svg { width: 16px; height: 16px; display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .team-grid  { grid-template-columns: 1fr; }
+      .hero h1    { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#" class="nav-logo">OSS Quality Analyzer</a>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#team">Team</a>
+      <a href="#repo">Repo</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <span class="hero-tag">End-Term Project · Hacettepe University, 2025-2026</span>
+    <h1>Automatic Analysis<br>of OSS Quality</h1>
+    <p>
+      An end-to-end pipeline that automatically collects, analyzes, and visualizes the quality of open-source software repositories using multiple quality models — turning complex metrics into clear, actionable dashboards.
+    </p>
+    <div class="hero-actions">
+      <a href="#repo" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        View on GitHub
+      </a>
+      <a href="#about" class="btn btn-outline">Learn more →</a>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <section id="about">
+    <p class="section-label">About the project</p>
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>Problem</h3>
+        <p>Evaluating open-source software quality is a painful, slow process. Manual review of large repositories is time-prohibitive, and there is no standard on which metrics to use for specific adoption goals.</p>
+      </div>
+      <div class="about-card">
+        <h3>Solution</h3>
+        <p>An automated quality analysis pipeline with throttling strategies that can process 21,000+ commits in seconds. Visual dashboards transform complex multi-model scores into clear, comparable insights.</p>
+      </div>
+    </div>
+    <div class="tags">
+      <span class="tag">Quality Models</span>
+      <span class="tag">OSS Analysis</span>
+      <span class="tag">Data Visualization</span>
+      <span class="tag">React</span>
+      <span class="tag">Spring Boot</span>
+      <span class="tag">GitHub API</span>
+      <span class="tag">OpenBRR</span>
+      <span class="tag">OSMM</span>
+      <span class="tag">QualOSS</span>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="team">
+    <p class="section-label">The team</p>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="avatar av-1">CÖ</div>
+        <p class="team-name">Ceydanur Öcal</p>
+        <p class="team-role">Computer Engineering</p>
+      </div>
+      <div class="team-card">
+        <div class="avatar av-2">CA</div>
+        <p class="team-name">Ceyhun Arda Gök</p>
+        <p class="team-role">Computer Engineering</p>
+      </div>
+      <div class="team-card">
+        <div class="avatar av-3">ÖN</div>
+        <p class="team-name">Ömer Nusret Temel</p>
+        <p class="team-role">Computer Engineering</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="repo">
+    <p class="section-label">Repository</p>
+    <div class="github-box">
+      <div class="github-box-left">
+        <h3>GitHub</h3>
+        <p>Source code, documentation, and project history.</p>
+      </div>
+      <a href="https://github.com/Ceyyhu/Automatic-Analysis-and-Visualization-of-OSS-Quality-Using-Quality-Models" target="_blank" class="btn btn-outline">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        Open Repo
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <span>End-Term Project · Hacettepe University, 2025-2026</span>
+    <span>Ceydanur Öcal · Ceyhun Arda Gök · Ömer Nusret Temel</span>
+  </footer>
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const iconSun = document.getElementById('iconSun');
+    const iconMoon = document.getElementById('iconMoon');
+    const html = document.documentElement;
+
+    const saved = localStorage.getItem('theme');
+    if (saved === 'dark') applyDark();
+
+    toggle.addEventListener('click', () => {
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'light');
+        iconSun.style.display = 'none';
+        iconMoon.style.display = '';
+      } else {
+        applyDark();
+      }
+    });
+
+    function applyDark() {
+      html.setAttribute('data-theme', 'dark');
+      localStorage.setItem('theme', 'dark');
+      iconSun.style.display = '';
+      iconMoon.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
